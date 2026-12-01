@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SettleUp</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <a href="#/" class="brand">Settle<span>Up</span></a>
+    <p class="tagline">Split shared expenses. Settle in the fewest payments.</p>
+  </header>
+
+  <main>
+    <section id="home" hidden>
+      <h1>Start a group</h1>
+      <form id="create-group" novalidate>
+        <label>Group name
+          <input name="name" maxlength="80" placeholder="Goa trip" required>
+        </label>
+        <label>Members <small>(comma separated)</small>
+          <input name="members" placeholder="Sneha, Riya, Arjun" required>
+        </label>
+        <button type="submit">Create group</button>
+      </form>
+    </section>
+
+    <section id="group" hidden>
+      <h1 id="group-name"></h1>
+      <p class="share">Share this page: <code id="group-link"></code></p>
+
+      <div class="grid">
+        <article>
+          <h2>Balances</h2>
+          <ul id="balances" class="list"></ul>
+          <h2>Settle up</h2>
+          <ul id="suggestions" class="list"></ul>
+        </article>
+
+        <article>
+          <h2>Add expense</h2>
+          <form id="add-expense" novalidate>
+            <label>Description <input name="description" maxlength="120" placeholder="Dinner" required></label>
+            <label>Amount (₹) <input name="amount" inputmode="decimal" placeholder="1200.00" required></label>
+            <label>Paid by <select name="paidBy" id="paid-by"></select></label>
+            <fieldset>
+              <legend>Split</legend>
+              <label class="inline"><input type="radio" name="splitType" value="equal" checked> Equally</label>
+              <label class="inline"><input type="radio" name="splitType" value="exact"> Exact amounts</label>
+              <label class="inline"><input type="radio" name="splitType" value="percent"> Percentages</label>
+              <div id="split-inputs"></div>
+            </fieldset>
+            <button type="submit">Add expense</button>
+          </form>
+        </article>
+      </div>
+
+      <h2>Expenses</h2>
+      <ul id="expenses" class="list"></ul>
+    </section>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
