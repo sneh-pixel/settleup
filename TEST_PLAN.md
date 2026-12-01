@@ -58,12 +58,14 @@ half saved**. Testing effort is weighted toward those two risks.
 | U-02 | UX | Invalid amount | | error toast, form keeps its values | e2e |
 | U-03 | UX | Dead link | `#/groups/999999` | toast + back to home | e2e |
 
-## 4. Bugs found by the tests
+## 4. Bugs found by the tests and CI
 
 | # | Found by | Symptom | Root cause | Fix |
 |---|---|---|---|---|
 | 1 | e2e (first run, 12 of 14 failing) | Creating a group returned 201, but the page bounced back to home | The DOM helper did `Object.assign(node, { dataset })`. `dataset` is a getter-only property, so assigning it threw `TypeError`; the router caught it and redirected | Copy into `node.dataset` instead of replacing it; aria attributes are now set with `setAttribute`. API tests could never catch this; only a real browser could |
 | 2 | coverage report | The transaction rollback path was never executed | The "no half-written rows" API test was rejected by validation *before* the transaction began | Added `db.test.js`, which inserts a share for a non-existent member so the FK fails mid-transaction, and asserts the expense row is gone too |
+
+| 3 | CI (flaky e2e, mobile only, passed locally) | "Full journey" timed out clicking "Mark paid" | Test bug, not app bug: `count()` doesn't wait, so the loop read the button count before the page re-rendered and then waited on a button that was about to disappear | Loop over the initial count and assert `toHaveCount(remaining - 1)` after each click, so every step waits for the re-render. Verified with 140/140 runs (`--repeat-each=10 --workers=6`) |
 
 ## 5. Exit criteria (all met)
 

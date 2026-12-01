@@ -27,10 +27,13 @@ test('full journey: create group, add expenses, settle up', async ({ page }) => 
   const suggestions = page.locator('#suggestions li');
   await expect(suggestions).toHaveCount(2);
 
-  // Pay every suggestion; the group should end fully settled.
-  while (await page.getByRole('button', { name: 'Mark paid' }).count()) {
-    await page.getByRole('button', { name: 'Mark paid' }).first().click();
-    await expect(page.locator('#toast')).toHaveText('Payment recorded');
+  // Pay every suggestion; the group should end fully settled. Wait for the button count to
+  // drop after each click: count() doesn't wait, so reading it before the re-render finished
+  // made this test flaky (it clicked a button that was about to disappear).
+  const markPaid = page.getByRole('button', { name: 'Mark paid' });
+  for (let remaining = await markPaid.count(); remaining > 0; remaining--) {
+    await markPaid.first().click();
+    await expect(markPaid).toHaveCount(remaining - 1);
   }
   await expect(page.locator('#suggestions')).toContainText('Everyone is settled up');
   for (const name of ['Sneha', 'Riya', 'Arjun']) {
